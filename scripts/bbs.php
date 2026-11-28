@@ -2,14 +2,14 @@
 // SQLite 簡易掲示板
 // DBファイルが存在しない場合は自動で作成し、テーブルも初期化する
 
-$dbFile = __DIR__ . '/bbs.db';
+$dbFile = __DIR__ . '/../bbs.db';  // ワークスペース直下に置く
 $isNew  = !file_exists($dbFile);
 $error  = '';
 $body   = '';
 
-// ユーザー名はIISが認証後にセットするAUTH_USERのみを使う（例: DOMAIN\user）
-// PHP_AUTH_USER はリクエストのAuthorizationヘッダー由来で偽装されうるため使わない
-$name = trim($_SERVER['AUTH_USER'] ?? '');
+// ユーザー名は Tailscale Serve が付与する HTTP_TAILSCALE_USER_NAME を使う
+// Tailscale を経由しない直アクセスでは空になる
+$name = trim($_SERVER['HTTP_TAILSCALE_USER_NAME'] ?? '');
 if ($name === '') {
     http_response_code(403);
     exit('認証されていません。');
